@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+IFS=$'\n\t'
+
+# Set desired name via CLI argument, but default to "toolbox"
+name="${1}"
+
+# validate name: must be provided and not empty/whitespace-only
+_raw_name="${1:-}"
+# trim leading/trailing whitespace
+name="$(printf '%s' "${_raw_name}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+
+if [ -z "${name}" ]; then
+	printf '%s\n' "Fehler: Name darf nicht leer sein. Verwendung: $(basename "$0") <name>" >&2
+	exit 1
+fi
+
+echo "Cleaning existing image and container(s) if any exist"
+toolbox rmi "$name" --force &> /dev/null
+
+echo "Building image"
+podman build -t "$name" -f "$(dirname "${BASH_SOURCE[0]}")/"${name}""
+
+echo "Creating toolbox"
+toolbox create -i "$name" "$name"
