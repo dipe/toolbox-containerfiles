@@ -1,0 +1,17 @@
+# Containerfile
+# see: https://williamvandervalk.com/posts/custom-toolbox-image/
+
+FROM registry.fedoraproject.org/fedora-toolbox:43
+
+ARG NAME=pe
+
+LABEL name="$NAME" \
+      summary="Fedora toolbox container" 
+
+# Install packages
+RUN dnf -y upgrade \
+ && dnf -y install \
+  pdftk \
+  nmap \
+  xfig \
+ && dnf clean all

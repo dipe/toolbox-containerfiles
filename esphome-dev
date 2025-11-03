@@ -1,0 +1,16 @@
+# Containerfile
+# see: https://williamvandervalk.com/posts/custom-toolbox-image/
+
+# Fedora 43 kommt mit python 3.14. Esphome funktioniert damit (noch) nicht. Wir bauen deshalb auf Fedora42.
+FROM registry.fedoraproject.org/fedora-toolbox:42
+
+ARG NAME=esphome-dev
+
+LABEL name="$NAME" \
+      summary="Fedora toolbox container" 
+
+# Install packages
+RUN dnf -y install \
+    pip \
+  && dnf clean all \
+  && pip install esphome
